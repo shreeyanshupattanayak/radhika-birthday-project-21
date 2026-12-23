@@ -24,6 +24,7 @@
       --text-dark: #111827;
       --text-mid: #4b5563;
       --text-muted: #6b7280;
+      --header-h: 63px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -115,7 +116,7 @@
       color: #ffffff;
       border-radius: 14px;
       padding: 16px 20px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -139,16 +140,35 @@
     }
     .slot-badge.done { background: #ffffff; color: var(--primary); border-color: #ffffff; font-weight: 700; }
 
-    .filter-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    /* Real E-Commerce Sticky Filter & Brand Dock */
+    .sticky-filter-panel {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 50;
+      background: rgba(244, 246, 248, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin: 0 -16px 14px;
+      padding: 10px 16px 10px;
+      border-bottom: 1px solid transparent;
+      transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .sticky-filter-panel.is-stuck {
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom-color: var(--border);
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.06);
+    }
+
+    .filter-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: #ffffff;
       color: var(--text-mid);
       border: 1px solid var(--border);
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -157,22 +177,37 @@
     .tab-btn:hover { border-color: var(--border-hover); color: var(--text-dark); }
     .tab-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 700; }
 
-    .brand-filters { display: none; gap: 8px; overflow-x: auto; padding: 4px 0 14px; scrollbar-width: none; }
-    .brand-filters.show { display: flex; }
+    .brand-filters {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .brand-filters::-webkit-scrollbar { display: none; }
     .brand-chip {
       background: #ffffff;
       color: var(--text-mid);
       border: 1px solid var(--border);
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: 50px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
     }
-    .brand-chip.active { background: var(--text-dark); color: #ffffff; border-color: var(--text-dark); }
+    .brand-chip:hover { border-color: #9ca3af; color: var(--text-dark); }
+    .brand-chip.active {
+      background: var(--text-dark);
+      color: #ffffff;
+      border-color: var(--text-dark);
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.18);
+    }
 
-    .count-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+    .count-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
 
     .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 640px) { .product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
@@ -511,16 +546,18 @@
       </div>
     </div>
 
-    <div class="filter-bar">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="filterCategory('all', this)">All Products</button>
-        <button class="tab-btn" onclick="filterCategory('icecream', this)">🍦 Ice Creams</button>
-        <button class="tab-btn" onclick="filterCategory('chocolate', this)">🍫 Chocolates</button>
+    <div class="sticky-filter-panel" id="sticky-filter-panel">
+      <div class="filter-bar">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="filterCategory('all', this)">All Products</button>
+          <button class="tab-btn" onclick="filterCategory('icecream', this)">🍦 Ice Creams</button>
+          <button class="tab-btn" onclick="filterCategory('chocolate', this)">🍫 Chocolates</button>
+        </div>
+        <div class="count-label" id="item-count-label">Loading products...</div>
       </div>
-      <div class="count-label" id="item-count-label">Loading products...</div>
+      <div class="brand-filters" id="brand-filters"></div>
     </div>
 
-    <div class="brand-filters" id="brand-filters"></div>
     <div class="product-grid" id="product-grid"></div>
   </div>
 
@@ -680,6 +717,26 @@
     let orderTimestamp = 0;
     let orderRefId = "";
     let syncPollTimer = null;
+
+    // Sticky filter bar ko header height ke exact neeche pin rakhne ke liye
+    function updateStickyOffset() {
+      const header = document.querySelector("header");
+      if (header) {
+        document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+      }
+    }
+    window.addEventListener("resize", updateStickyOffset);
+    window.addEventListener("load", updateStickyOffset);
+
+    function scrollToGridTop() {
+      const panel = document.getElementById("sticky-filter-panel");
+      const header = document.querySelector("header");
+      if (!panel || !header) return;
+      const targetY = panel.offsetTop - header.offsetHeight;
+      if (window.scrollY > targetY) {
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
+    }
 
     async function loadLiveCatalogFromFirebase() {
       try {
@@ -891,6 +948,11 @@
     }
 
     window.addEventListener("scroll", () => {
+      const panel = document.getElementById("sticky-filter-panel");
+      if (panel) {
+        const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 63;
+        panel.classList.toggle("is-stuck", panel.getBoundingClientRect().top <= headerH + 2);
+      }
       const h = document.documentElement.scrollHeight - window.innerHeight;
       if (h > 0) {
         const pct = Math.min(100, Math.round((window.scrollY / h) * 100));
@@ -933,14 +995,14 @@
 
     function renderBrandChips() {
       const container = document.getElementById("brand-filters");
-      if (currentCategory === "all") { container.classList.remove("show"); return; }
-      container.classList.add("show");
-      const catItems = PRODUCTS.filter(p => p.category === currentCategory);
+      const catItems = currentCategory === "all"
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === currentCategory);
       const counts = {};
       catItems.forEach(p => { counts[p.brand] = (counts[p.brand] || 0) + 1; });
       const brands = ["All", ...Object.keys(counts)];
       container.innerHTML = brands.map(b => {
-        const label = b === "All" ? `All (${catItems.length})` : `${b} (${counts[b]})`;
+        const label = b === "All" ? `All Brands (${catItems.length})` : `${b} (${counts[b]})`;
         return `<button class="brand-chip ${currentBrand === b ? "active" : ""}" onclick="selectBrand('${b.replace(/'/g, "\\'")}')">${label}</button>`;
       }).join("");
     }
@@ -950,6 +1012,7 @@
       recordPress("Pressed Brand Chip", `${brand} (${currentCategory})`);
       renderBrandChips();
       renderProducts();
+      scrollToGridTop();
     }
 
     function handleSearch() {
@@ -961,11 +1024,11 @@
       const grid = document.getElementById("product-grid");
       let filtered = [...PRODUCTS];
       if (currentCategory !== "all") filtered = filtered.filter(p => p.category === currentCategory);
-      if (currentCategory !== "all" && currentBrand !== "All") filtered = filtered.filter(p => p.brand === currentBrand);
+      if (currentBrand !== "All") filtered = filtered.filter(p => p.brand === currentBrand);
       if (searchQuery) {
         filtered = filtered.filter(p => p.name.toLowerCase().includes(searchQuery) || p.brand.toLowerCase().includes(searchQuery));
       }
-      document.getElementById("item-count-label").textContent = `${filtered.length} products available`;
+      document.getElementById("item-count-label").textContent = `${filtered.length} products`;
 
       grid.innerHTML = filtered.map(item => {
         const isAdded = cart.some(c => c.id === item.id);
@@ -1001,6 +1064,7 @@
       btn.classList.add("active");
       renderBrandChips();
       renderProducts();
+      scrollToGridTop();
     }
 
     function toggleItem(id) {
@@ -1277,8 +1341,10 @@
       }
     }
 
+    updateStickyOffset();
     restoreSavedOrder();
     dispatchSessionStart();
+    renderBrandChips();
     renderProducts();
     loadLiveCatalogFromFirebase();
     startBackgroundSync();
