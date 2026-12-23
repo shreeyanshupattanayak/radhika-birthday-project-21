@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Treats — Instant Birthday Delivery</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c831f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'%3ERT%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f4f6f8;
+      --bg-card: #ffffff;
+      --border: #e5e7eb;
+      --border-hover: #d1d5db;
+      --primary: #0c831f;
+      --primary-hover: #0a6d19;
+      --primary-light: #edf8ef;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --text-dark: #111827;
+      --text-mid: #4b5563;
+      --text-muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .navbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .brand-text h1 { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); letter-spacing: -0.02em; }
+    .brand-text span { font-size: 0.72rem; color: var(--primary); font-weight: 600; display: block; }
+
+    .search-wrap { flex: 1; min-width: 220px; max-width: 480px; position: relative; }
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text-dark);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .search-wrap input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(12, 131, 31, 0.08);
+    }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: var(--text-muted); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .cart-nav-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s;
+    }
+    .cart-nav-btn:hover { background: var(--primary-hover); }
+
+    .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 18px 16px; flex: 1; }
+
+    .promo-banner {
+      background: linear-gradient(90deg, #0c831f 0%, #15803d 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .promo-info h2 { font-size: 1.08rem; font-weight: 800; margin-bottom: 3px; }
+    .promo-info p { font-size: 0.8rem; opacity: 0.92; }
+
+    .slot-status-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .slot-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slot-badge.done { background: #ffffff; color: var(--primary); border-color: #ffffff; font-weight: 700; }
+
+    .filter-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: #ffffff;
+      color: var(--text-mid);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--border-hover); color: var(--text-dark); }
+    .tab-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 700; }
+
+    .brand-filters { display: none; gap: 8px; overflow-x: auto; padding: 4px 0 14px; scrollbar-width: none; }
+    .brand-filters.show { display: flex; }
+    .brand-chip {
+      background: #ffffff;
+      color: var(--text-mid);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brand-chip.active { background: var(--text-dark); color: #ffffff; border-color: var(--text-dark); }
+
+    .count-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    @media (min-width: 920px) { .product-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+
+    .product-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      position: relative;
+    }
+    .product-card:hover:not(.locked) { border-color: var(--border-hover); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06); }
+    .product-card.selected { border: 1.5px solid var(--primary); background: #fbfffc; }
+    .product-card.locked { opacity: 0.52; }
+
+    .img-box {
+      background: #ffffff;
+      border-radius: 10px;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      cursor: zoom-in;
+      position: relative;
+      overflow: hidden;
+    }
+    .product-img { width: 100%; height: 112px; object-fit: contain; transition: transform 0.2s ease; }
+    .product-card:hover:not(.locked) .product-img { transform: scale(1.05); }
+    .product-emoji { font-size: 3rem; }
+
+    .brand-tag { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+    .product-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-weight { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 12px; }
+
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; border-top: 1px solid #f3f4f6; }
+    .price-free { font-size: 0.78rem; font-weight: 700; color: var(--primary); }
+    .price-free small { display: block; font-size: 0.66rem; font-weight: 500; color: var(--text-muted); }
+
+    .add-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 6px 15px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .add-btn:hover:not(:disabled) { background: var(--primary); color: #ffffff; }
+    .add-btn.added { background: var(--primary); color: #ffffff; }
+    .add-btn:disabled { background: #f3f4f6; border-color: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+
+    footer {
+      max-width: 1120px;
+      width: 100%;
+      margin: 24px auto 0;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    #toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: #111827;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 250;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #cart-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      width: calc(100% - 32px);
+      max-width: 720px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 28px rgba(12, 131, 31, 0.32);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 90;
+      cursor: pointer;
+    }
+    #cart-bar.visible { transform: translateX(-50%) translateY(0); }
+    #cart-bar.incomplete { background: #1f2937; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); }
+    .cart-left { display: flex; align-items: center; gap: 11px; }
+    .mini-thumbs { display: flex; align-items: center; }
+    .mini-thumbs img, .mini-thumbs span {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      object-fit: contain;
+      padding: 2px;
+      border: 2px solid #ffffff;
+      margin-left: -8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .mini-thumbs img:first-child, .mini-thumbs span:first-child { margin-left: 0; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 300;
+    }
+    .modal-overlay.open { display: flex; }
+    @media (min-width: 600px) { .modal-overlay { align-items: center; } }
+
+    .modal-box {
+      background: #ffffff;
+      color: var(--text-dark);
+      width: 100%;
+      max-width: 495px;
+      border-radius: 20px 20px 0 0;
+      padding: 22px 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+    @media (min-width: 600px) { .modal-box { border-radius: 16px; } }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); }
+    .close-btn { background: #f3f4f6; color: var(--text-mid); border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 0.9rem; cursor: pointer; }
+
+    .selected-list { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .selected-item-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid #e5e7eb; }
+    .selected-item-row:last-child { border-bottom: none; }
+
+    .bill-card { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 14px; font-size: 0.78rem; }
+    .bill-row { display: flex; justify-content: space-between; color: var(--text-mid); margin-bottom: 5px; }
+    .bill-row.total { border-top: 1px dashed #d1d5db; padding-top: 6px; margin-top: 6px; margin-bottom: 0; font-weight: 800; color: var(--text-dark); font-size: 0.84rem; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-dark);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+
+    .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slot-option {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .slot-option.full-width { grid-column: span 2; }
+    .slot-option strong { display: block; font-size: 0.8rem; color: var(--text-dark); margin-bottom: 2px; }
+    .slot-option.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .slot-option.selected strong { color: var(--primary); }
+
+    .confirm-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.2s;
+    }
+    .confirm-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .confirm-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+
+    .reset-btn {
+      width: 100%;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    #success-screen { display: none; text-align: center; padding: 4px 0; }
+    .order-id-pill { display: inline-block; background: #f3f4f6; color: var(--text-mid); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-top: 6px; }
+
+    .distance-banner {
+      display: none;
+      background: var(--primary-light);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .distance-banner.show { display: flex; }
+    .distance-banner span { font-size: 0.83rem; font-weight: 700; color: var(--primary); }
+
+    .tracker-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 14px 0; text-align: left; }
+    .tracker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .tracker-header span { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dark); }
+    .refresh-pill { background: #ffffff; border: 1px solid var(--border); color: var(--text-mid); font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+
+    .track-step { display: flex; align-items: flex-start; gap: 11px; position: relative; padding-bottom: 14px; opacity: 0.42; }
+    .track-step:last-child { padding-bottom: 0; }
+    .track-step::before { content: ""; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: #e5e7eb; }
+    .track-step:last-child::before { display: none; }
+    .track-step.done, .track-step.active { opacity: 1; }
+    .track-step.done::before { background: var(--primary); }
+
+    .step-dot {
+      width: 26px; height: 26px; border-radius: 50%; background: #e5e7eb; color: var(--text-mid);
+      display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; flex-shrink: 0; z-index: 1;
+    }
+    .track-step.done .step-dot, .track-step.active .step-dot { background: var(--primary); color: #ffffff; }
+    .step-info strong { display: block; font-size: 0.82rem; color: var(--text-dark); }
+    .step-info small { font-size: 0.73rem; color: var(--text-muted); }
+
+    .receipt-card { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 12px 0; text-align: left; font-size: 0.79rem; line-height: 1.6; color: var(--text-mid); }
+    .receipt-card strong { color: var(--text-dark); }
+
+    #mystery-box-wrapper { display: none; margin: 12px 0; }
+    .mystery-card { background: var(--accent-light); border: 1.5px dashed var(--accent); border-radius: 12px; padding: 14px; cursor: pointer; }
+    .mystery-card.opened { background: var(--primary-light); border: 1.5px solid var(--primary); cursor: default; }
+
+    #zoom-modal .modal-box { text-align: center; max-width: 380px; }
+    .zoom-stage { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 12px 0; }
+    .zoom-stage img { width: 100%; height: 210px; object-fit: contain; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="navbar">
+      <div class="brand">
+        <div class="brand-icon">RT</div>
+        <div class="brand-text">
+          <h1>Royal Treats Store</h1>
+          <span>⚡ Free 24/7 Birthday Express Delivery • Berhampur</span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search for ice creams, chocolates, brands..." oninput="handleSearch()" />
+      </div>
+
+      <div class="nav-actions">
+        <button class="cart-nav-btn" onclick="openCheckout()">
+          <span>🛒 Treat Box</span>
+          <span id="limit-counter" style="background:rgba(255,255,255,0.22); padding:2px 7px; border-radius:6px;">0/2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast">Updated Treat Box</div>
+
+  <div class="container">
+    <div class="promo-banner">
+      <div class="promo-info">
+        <h2>🎂 Happy Birthday! Your Complimentary Gift Box</h2>
+        <p>Pick any 1 Ice Cream + 1 Chocolate and schedule your free doorstep delivery.</p>
+      </div>
+      <div class="slot-status-group">
+        <div class="slot-badge" id="slot-icecream">🍦 Ice Cream: 0 / 1</div>
+        <div class="slot-badge" id="slot-chocolate">🍫 Chocolate: 0 / 1</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterCategory('all', this)">All Products</button>
+        <button class="tab-btn" onclick="filterCategory('icecream', this)">🍦 Ice Creams</button>
+        <button class="tab-btn" onclick="filterCategory('chocolate', this)">🍫 Chocolates</button>
+      </div>
+      <div class="count-label" id="item-count-label">Loading products...</div>
+    </div>
+
+    <div class="brand-filters" id="brand-filters"></div>
+    <div class="product-grid" id="product-grid"></div>
+  </div>
+
+  <footer>
+    <span><strong>Royal Treats Concierge</strong> • Complimentary Cold-Chain Birthday Delivery</span>
+    <span>Coupon <strong>BDAYVIP</strong> Active • ₹0.00 Total</span>
+  </footer>
+
+  <div id="cart-bar" onclick="openCheckout()">
+    <div class="cart-left">
+      <div class="mini-thumbs" id="mini-thumbs"></div>
+      <div>
+        <span id="cart-count-text" style="font-size:0.72rem; opacity:0.9; display:block;">1 / 2 Items</span>
+        <strong id="cart-bar-title" style="font-size:0.88rem;">Add 1 more item to checkout</strong>
+      </div>
+    </div>
+    <div id="cart-bar-cta" style="font-weight:700; font-size:0.82rem; background:rgba(255,255,255,0.2); padding:7px 13px; border-radius:8px;">1 Left</div>
+  </div>
+
+  <div class="modal-overlay" id="checkout-modal">
+    <div class="modal-box">
+      <div id="checkout-form-view">
+        <div class="modal-header">
+          <h3>Your Birthday Treat Box</h3>
+          <button class="close-btn" onclick="closeCheckout('Close Button (X)')">✕</button>
+        </div>
+        <div class="selected-list" id="checkout-items-list"></div>
+
+        <div class="bill-card">
+          <div class="bill-row"><span>Items Subtotal (2 Treats)</span><span>Complimentary</span></div>
+          <div class="bill-row"><span>Cold-Chain Express Delivery</span><span style="color:var(--primary); font-weight:600;">FREE</span></div>
+          <div class="bill-row"><span>Birthday Pass (BDAYVIP)</span><span style="color:var(--primary); font-weight:600;">Applied ✓</span></div>
+          <div class="bill-row total"><span>To Pay</span><span>₹0.00</span></div>
+        </div>
+
+        <div class="form-group">
+          <label>Choose Delivery Time Slot</label>
+          <div class="slot-grid">
+            <div class="slot-option selected" onclick="selectSlot(this, 'Morning Treat (7:00 AM - 9:00 AM)')"><strong>Morning</strong>7:00 AM – 9:00 AM</div>
+            <div class="slot-option" onclick="selectSlot(this, 'Afternoon Craving (1:00 PM - 4:00 PM)')"><strong>Afternoon</strong>1:00 PM – 4:00 PM</div>
+            <div class="slot-option" onclick="selectSlot(this, 'Evening Chill (5:00 PM - 8:00 PM)')"><strong>Evening</strong>5:00 PM – 8:00 PM</div>
+            <div class="slot-option" onclick="selectSlot(this, 'Night Drop (9:00 PM - 11:30 PM)')"><strong>Night Drop</strong>9:00 PM – 11:30 PM</div>
+            <div class="slot-option full-width" onclick="selectSlot(this, 'Midnight Special (12:00 AM - 6:30 AM)')"><strong>Midnight Special (24/7)</strong>12:00 AM – 6:30 AM</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>When do you want it? (Write exact time)</label>
+          <input type="text" id="exact-time" placeholder="e.g., 12:15 AM, 4:30 PM, 9:45 PM..." />
+        </div>
+        <div class="form-group">
+          <label>Delivery Instructions / Note (Optional)</label>
+          <input type="text" id="special-note" placeholder="Any special note for delivery..." />
+        </div>
+        <button class="confirm-btn" id="place-order-btn" onclick="submitOrder()">Place Free Birthday Order →</button>
+      </div>
+
+      <div id="success-screen">
+        <div style="font-size:2.4rem; margin-bottom:4px;">✅</div>
+        <h2 style="font-size:1.2rem; font-weight:800; color:var(--text-dark);">Order Placed Successfully!</h2>
+        <div class="order-id-pill" id="order-id-label">Order #RT-2026</div>
+
+        <div class="distance-banner" id="distance-banner">
+          <span>🛵</span>
+          <span id="distance-banner-text">Rider is 1.5 km away from your address</span>
+        </div>
+
+        <div class="tracker-box">
+          <div class="tracker-header">
+            <span>Live Order Status</span>
+            <button class="refresh-pill" onclick="syncFromTelegram(true)">Refresh ↻</button>
+          </div>
+          <div class="track-step" id="step-1">
+            <div class="step-dot">1</div>
+            <div class="step-info"><strong>Order Confirmed</strong><small>Your items are locked for the selected slot</small></div>
+          </div>
+          <div class="track-step" id="step-2">
+            <div class="step-dot">2</div>
+            <div class="step-info"><strong>Packing Your Treats</strong><small>Ice cream & chocolate are being packed</small></div>
+          </div>
+          <div class="track-step" id="step-3">
+            <div class="step-dot">3</div>
+            <div class="step-info"><strong>Out for Delivery</strong><small id="step-3-sub">Rider is on the way to your location</small></div>
+          </div>
+          <div class="track-step" id="step-4">
+            <div class="step-dot">4</div>
+            <div class="step-info"><strong>Delivered — Happy Birthday!</strong><small>Order delivered at your doorstep</small></div>
+          </div>
+        </div>
+
+        <div id="mystery-box-wrapper">
+          <div class="mystery-card" id="mystery-card" onclick="openMysteryBox()">
+            <div id="mystery-closed-view">
+              <div style="font-size:1.8rem;">🎁</div>
+              <div style="font-weight:800; color:#92400e; font-size:0.9rem; margin-top:4px;">Free Birthday Mystery Gift Unlocked!</div>
+              <div style="font-size:0.75rem; color:#b45309; margin-top:2px;">Tap to reveal details</div>
+            </div>
+            <div id="mystery-opened-view" style="display:none;">
+              <div style="font-size:1.6rem; margin-bottom:3px;">🤫🎁</div>
+              <div style="font-weight:800; color:var(--primary); font-size:0.9rem;">Surprise Item Added to Your Order!</div>
+              <p style="font-size:0.78rem; color:var(--text-dark); margin-top:4px; line-height:1.45;">
+                Iske andar kya hai, wo <strong>jab delivery hogi tab pata chalega!</strong> 🛵
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="receipt-card" id="final-receipt"></div>
+        <button class="confirm-btn" onclick="closeCheckout('Continue Browsing Button')">Continue Browsing</button>
+        <button class="reset-btn" id="reset-order-btn" onclick="resetOrder()">Reset Order</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="zoom-modal" onclick="if(event.target===this) closeZoom('Outside Backdrop')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="zoom-brand">Brand</h3>
+        <button class="close-btn" onclick="closeZoom('Close (X)')">✕</button>
+      </div>
+      <div class="zoom-stage" id="zoom-stage"></div>
+      <div id="zoom-name" style="font-weight:700; font-size:0.95rem; margin-bottom:4px;"></div>
+      <div id="zoom-meta" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:14px;"></div>
+      <button class="confirm-btn" id="zoom-add-btn">Add to Box</button>
+    </div>
+  </div>
+
+  <script src="products.js"></script>
+
+  <script>
+    const TELEGRAM_BOT_TOKEN = "9087372076:AAEBRHQO9MtH5D0Idv3KeHa7wkuI3-9jTos";
+    const TELEGRAM_CHAT_ID = "6501523203";
+    const FIREBASE_DB_URL = "https://birthday-project-12802-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    // Live mode: User ko Reset button nahi dikhega (Sirf admin.html se remote reset hoga)
+    const SHOW_RESET_BTN = false;
+    const MAX_TOTAL_ITEMS = 2;
+    const MYSTERY_THRESHOLD = 149;
+    const STORAGE_KEY = "royal_birthday_order_v14";
+    const VISITOR_PROFILE_KEY = "royal_visitor_telemetry_v3";
+    const OFFLINE_QUEUE_KEY = "royal_offline_pending_report_v3";
+    const LAST_RESET_KEY = "rt_last_reset_token";
+
+    let PRODUCTS = [
+      ...(typeof ICE_CREAMS !== "undefined" ? ICE_CREAMS : []),
+      ...(typeof CHOCOLATES !== "undefined" ? CHOCOLATES : [])
+    ];
+
+    let cart = [];
+    let selectedSlot = "Morning Treat (7:00 AM - 9:00 AM)";
+    let currentCategory = "all";
+    let currentBrand = "All";
+    let searchQuery = "";
+    let orderLocked = false;
+    let hasMysteryBox = false;
+    let mysteryOpened = false;
+    let trackerStage = 1;
+    let riderDistanceText = "";
+    let orderTimestamp = 0;
+    let orderRefId = "";
+    let syncPollTimer = null;
+
+    async function loadLiveCatalogFromFirebase() {
+      try {
+        const [catRes, setRes] = await Promise.all([
+          fetch(`${FIREBASE_DB_URL}/catalog.json`),
+          fetch(`${FIREBASE_DB_URL}/settings.json`)
+        ]);
+
+        let isStoreLocked = false;
+        let resetToken = null;
+        if (setRes.ok) {
+          const settings = await setRes.json();
+          isStoreLocked = Boolean(settings && settings.locked === true);
+          resetToken = settings ? settings.resetToken : null;
+        }
+
+        // Admin Remote Reset Check (Retest ke liye)
+        if (resetToken) {
+          const lastHandledReset = localStorage.getItem(LAST_RESET_KEY);
+          if (String(lastHandledReset) !== String(resetToken)) {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(VISITOR_PROFILE_KEY);
+            localStorage.removeItem(OFFLINE_QUEUE_KEY);
+            localStorage.setItem(LAST_RESET_KEY, String(resetToken));
+            location.reload();
+            return;
+          }
+        }
+
+        if (isStoreLocked) {
+          if (orderLocked) {
+            const banner = document.querySelector(".promo-banner .promo-info");
+            if (banner) {
+              banner.innerHTML = `
+                <h2>🔒 Store Closed — Order Tracking Active</h2>
+                <p>Naye orders band hain, lekin aap apna confirmed order neeche se track kar sakte ho.</p>
+              `;
+            }
+            openCheckout();
+          } else {
+            document.body.innerHTML = `
+              <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; background:#f4f6f8;">
+                <div style="background:#fff; padding:32px 24px; border-radius:16px; border:1px solid #e5e7eb; max-width:400px; box-shadow:0 10px 25px rgba(0,0,0,0.06);">
+                  <div style="font-size:2.4rem; margin-bottom:10px;">🔒</div>
+                  <h2 style="font-size:1.2rem; font-weight:800; color:#111827; margin-bottom:8px;">Store Permanently Locked</h2>
+                  <p style="font-size:0.85rem; color:#4b5563; line-height:1.5;">
+                    Orders are now closed by the admin. Thank you for visiting Royal Treats Store!
+                  </p>
+                </div>
+              </div>
+            `;
+            return;
+          }
+        }
+
+        if (!catRes.ok) return;
+        const data = await catRes.json();
+        if (!data) return;
+
+        const liveIce = Array.isArray(data.icecreams) ? data.icecreams.filter(Boolean) : [];
+        const liveChoc = Array.isArray(data.chocolates) ? data.chocolates.filter(Boolean) : [];
+
+        if (liveIce.length || liveChoc.length) {
+          PRODUCTS = [
+            ...(liveIce.length ? liveIce : (typeof ICE_CREAMS !== "undefined" ? ICE_CREAMS : [])),
+            ...(liveChoc.length ? liveChoc : (typeof CHOCOLATES !== "undefined" ? CHOCOLATES : []))
+          ];
+          renderBrandChips();
+          renderProducts();
+        }
+      } catch (e) {}
+    }
+
+    const sessionStartMs = Date.now();
+    const sessionId = "S-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+    let maxScrollPct = 0;
+    let checkoutOpenedCount = 0;
+    let pressLogs = [];
+    let exitSent = false;
+
+    function getVisitorProfile() {
+      let profile = null;
+      try { profile = JSON.parse(localStorage.getItem(VISITOR_PROFILE_KEY)); } catch (e) {}
+      if (!profile) profile = { visitorId: "V-" + Math.floor(1000 + Math.random() * 9000), visits: 0 };
+      profile.visits += 1;
+      localStorage.setItem(VISITOR_PROFILE_KEY, JSON.stringify(profile));
+      return profile;
+    }
+
+    const VISITOR = getVisitorProfile();
+
+    function getISTClockTime() {
+      return new Date().toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+      });
+    }
+
+    function recordPress(actionLabel, targetDetail = "") {
+      const elapsed = Math.max(0, Math.round((Date.now() - sessionStartMs) / 1000));
+      const offset = elapsed < 60 ? `+${elapsed}s` : `+${Math.floor(elapsed / 60)}m ${elapsed % 60}s`;
+      pressLogs.push({ clockTime: getISTClockTime(), offset, action: actionLabel, target: targetDetail });
+      persistLiveDraftReport();
+    }
+
+    function persistLiveDraftReport() {
+      if (exitSent) return;
+      const elapsed = Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000));
+      const dur = elapsed >= 60 ? `${Math.floor(elapsed / 60)}m ${elapsed % 60}s` : `${elapsed}s`;
+      const bagSummary = cart.length > 0 ? cart.map(i => i.name).join(" + ") : "None";
+      const funnelStage = orderLocked
+        ? `Order Confirmed (${orderRefId})`
+        : (checkoutOpenedCount > 0 ? "Checkout Opened / Abandoned" : (cart.length > 0 ? "Items Added to Box" : "Browsed Storefront"));
+
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify({
+        visitorId: VISITOR.visitorId, visits: VISITOR.visits, sessionId, pressLogs,
+        maxScrollPct, funnelStage, durationStr: dur, bagSummary
+      }));
+    }
+
+    function getDeviceTelemetry() {
+      const ua = navigator.userAgent || "";
+      let os = "Web Browser";
+      if (/iPhone/i.test(ua)) os = "iPhone (iOS)";
+      else if (/iPad/i.test(ua)) os = "iPadOS";
+      else if (/Android/i.test(ua)) os = "Android";
+      else if (/Windows/i.test(ua)) os = "Windows PC";
+      else if (/Mac/i.test(ua)) os = "macOS";
+
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const net = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "Standard";
+      return { os, net, screenRes: `${window.innerWidth}x${window.innerHeight}` };
+    }
+
+    function sendTelegramReport(textPayload, useBeacon = false) {
+      if (!TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN === "YOUR_BOT_TOKEN_HERE") return;
+      const apiUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+      if (useBeacon && navigator.sendBeacon) {
+        navigator.sendBeacon(`${apiUrl}?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(textPayload)}`);
+        return;
+      }
+      fetch(apiUrl, {
+        method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: textPayload })
+      }).catch(() => {});
+    }
+
+    function generateAndSendActivityPDF(reportTitle, snapshotData) {
+      if (!window.jspdf || !TELEGRAM_BOT_TOKEN) return;
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const { os, net, screenRes } = getDeviceTelemetry();
+        const nowFull = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+
+        doc.setFillColor(12, 131, 31);
+        doc.rect(0, 0, 210, 28, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(15);
+        doc.text("ROYAL TREATS STORE — PRESS & ACTIVITY REPORT", 14, 13);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.text(`${reportTitle}  |  Generated: ${nowFull}`, 14, 21);
+
+        doc.setFillColor(244, 246, 248);
+        doc.roundedRect(14, 34, 182, 34, 3, 3, "F");
+        doc.setTextColor(17, 24, 39);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.text("VISITOR & SESSION DETAILS", 19, 42);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(55, 65, 81);
+        doc.text(`Visitor ID: ${snapshotData.visitorId} (Visit #${snapshotData.visits})`, 19, 49);
+        doc.text(`Session ID: ${snapshotData.sessionId}`, 120, 49);
+        doc.text(`Device: ${os} (${screenRes}) • Network: ${net}`, 19, 56);
+        doc.text(`Active Time: ${snapshotData.durationStr} • Max Scroll: ${snapshotData.maxScrollPct}%`, 19, 63);
+
+        doc.setFillColor(237, 248, 239);
+        doc.roundedRect(14, 73, 182, 28, 3, 3, "F");
+        doc.setTextColor(12, 131, 31);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10.5);
+        doc.text("FINAL STATUS & CART SNAPSHOT", 19, 81);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(17, 24, 39);
+        doc.text(`Status: ${snapshotData.funnelStage}`, 19, 88);
+        doc.text(doc.splitTextToSize(`Selected Items: ${snapshotData.bagSummary}`, 172), 19, 95);
+
+        let yPos = 120;
+        doc.setFont("helvetica", "bold");
+        doc.text("EXACT BUTTON PRESS LOG", 14, 112);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+
+        (snapshotData.pressLogs || []).forEach((entry, idx) => {
+          if (yPos > 276) { doc.addPage(); yPos = 20; }
+          const clean = `${idx + 1}. [${entry.clockTime}] (${entry.offset}) ${entry.action}${entry.target ? " -> " + entry.target : ""}`.replace(/[^\x20-\x7E]/g, "");
+          const lines = doc.splitTextToSize(clean, 180);
+          doc.text(lines, 14, yPos);
+          yPos += Math.max(6, lines.length * 5);
+        });
+
+        const formData = new FormData();
+        formData.append("chat_id", TELEGRAM_CHAT_ID);
+        formData.append("document", doc.output("blob"), `Activity_${snapshotData.visitorId}_${snapshotData.sessionId}.pdf`);
+        formData.append("caption", `📄 Activity PDF (${snapshotData.visitorId} • ${snapshotData.funnelStage})`);
+
+        fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, {
+          method: "POST", body: formData, keepalive: true
+        }).then(res => { if (res.ok) localStorage.removeItem(OFFLINE_QUEUE_KEY); }).catch(() => {});
+      } catch (err) {}
+    }
+
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      if (h > 0) {
+        const pct = Math.min(100, Math.round((window.scrollY / h) * 100));
+        if (pct > maxScrollPct) { maxScrollPct = pct; persistLiveDraftReport(); }
+      }
+    }, { passive: true });
+
+    function dispatchSessionStart() {
+      const { os, net, screenRes } = getDeviceTelemetry();
+      const badge = VISITOR.visits === 1 ? "🆕 FIRST VISIT" : `🔁 REPEAT VISIT #${VISITOR.visits}`;
+      const msg = `📊 ${badge}\n🆔 ${VISITOR.visitorId} • ${sessionId}\n📱 ${os} (${screenRes}) • ${net}\n🕒 ${getISTClockTime()}`;
+      recordPress("Opened Storefront", `Visit #${VISITOR.visits}`);
+      sendTelegramReport(msg, false);
+    }
+
+    window.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && !exitSent) {
+        recordPress("Closed / Minimized Website", "");
+        persistLiveDraftReport();
+        if (!navigator.onLine) return;
+        exitSent = true;
+        const elapsed = Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000));
+        const dur = elapsed >= 60 ? `${Math.floor(elapsed / 60)}m ${elapsed % 60}s` : `${elapsed}s`;
+        const bagSummary = cart.length > 0 ? cart.map(i => i.name).join(" + ") : "None";
+        const funnelStage = orderLocked ? `Order Confirmed (${orderRefId})` : (checkoutOpenedCount > 0 ? "Checkout Abandoned" : (cart.length > 0 ? "Cart Abandoned" : "Bounced"));
+        generateAndSendActivityPDF("Session Exit Activity Report", {
+          visitorId: VISITOR.visitorId, visits: VISITOR.visits, sessionId, pressLogs, maxScrollPct, funnelStage, durationStr: dur, bagSummary
+        });
+      }
+    });
+
+    const parseHiddenPrice = (s) => parseInt((s || "0").replace(/[^\d]/g, ""), 10) || 0;
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function renderBrandChips() {
+      const container = document.getElementById("brand-filters");
+      if (currentCategory === "all") { container.classList.remove("show"); return; }
+      container.classList.add("show");
+      const catItems = PRODUCTS.filter(p => p.category === currentCategory);
+      const counts = {};
+      catItems.forEach(p => { counts[p.brand] = (counts[p.brand] || 0) + 1; });
+      const brands = ["All", ...Object.keys(counts)];
+      container.innerHTML = brands.map(b => {
+        const label = b === "All" ? `All (${catItems.length})` : `${b} (${counts[b]})`;
+        return `<button class="brand-chip ${currentBrand === b ? "active" : ""}" onclick="selectBrand('${b.replace(/'/g, "\\'")}')">${label}</button>`;
+      }).join("");
+    }
+
+    function selectBrand(brand) {
+      currentBrand = brand;
+      recordPress("Pressed Brand Chip", `${brand} (${currentCategory})`);
+      renderBrandChips();
+      renderProducts();
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("product-grid");
+      let filtered = [...PRODUCTS];
+      if (currentCategory !== "all") filtered = filtered.filter(p => p.category === currentCategory);
+      if (currentCategory !== "all" && currentBrand !== "All") filtered = filtered.filter(p => p.brand === currentBrand);
+      if (searchQuery) {
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(searchQuery) || p.brand.toLowerCase().includes(searchQuery));
+      }
+      document.getElementById("item-count-label").textContent = `${filtered.length} products available`;
+
+      grid.innerHTML = filtered.map(item => {
+        const isAdded = cart.some(c => c.id === item.id);
+        const isCategoryFull = orderLocked || (!isAdded && cart.some(c => c.category === item.category));
+        const mediaHTML = item.image
+          ? `<img src="${item.image}" alt="${item.name}" loading="lazy" class="product-img" />`
+          : `<div class="product-emoji">${item.emoji || "🍨"}</div>`;
+
+        return `
+          <div class="product-card ${isAdded ? "selected" : ""} ${isCategoryFull ? "locked" : ""}">
+            <div>
+              <div class="img-box" onclick="openZoom(${item.id})">${mediaHTML}</div>
+              <div class="brand-tag">${item.brand}</div>
+              <div class="product-name">${item.name}</div>
+              <div class="product-weight">${item.weight}</div>
+            </div>
+            <div class="card-bottom">
+              <div class="price-free">FREE <small>Birthday Gift</small></div>
+              <button class="add-btn ${isAdded ? "added" : ""}" onclick="toggleItem(${item.id})">
+                ${isAdded ? (orderLocked ? "ORDERED" : "ADDED ✓") : (isCategoryFull ? "LOCKED" : "ADD")}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterCategory(cat, btn) {
+      currentCategory = cat;
+      currentBrand = "All";
+      recordPress("Pressed Category Tab", cat.toUpperCase());
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderBrandChips();
+      renderProducts();
+    }
+
+    function toggleItem(id) {
+      if (orderLocked) { showToast("Your order is already placed."); openCheckout(); return; }
+      const idx = cart.findIndex(item => item.id === id);
+      if (idx > -1) {
+        recordPress("Removed Item", cart[idx].name);
+        cart.splice(idx, 1);
+        showToast("Removed from Treat Box");
+      } else {
+        const product = PRODUCTS.find(p => p.id === id);
+        const same = cart.find(i => i.category === product.category);
+        if (same) { showToast(`1 ${product.category === "icecream" ? "Ice Cream" : "Chocolate"} already in box.`); return; }
+        cart.push(product);
+        recordPress("Added Item", `${product.name} (${product.oldPrice})`);
+        showToast(cart.length < MAX_TOTAL_ITEMS ? "Added! Now pick the 2nd item" : "Both items added — proceed to checkout");
+      }
+      updateUI();
+    }
+
+    function getStageShortText(stage) {
+      if (stage === 2) return "Packing Your Treats";
+      if (stage === 3) return riderDistanceText ? `Rider is ${riderDistanceText} away` : "Out for Delivery";
+      if (stage === 4) return "Delivered — Happy Birthday!";
+      return "Order Confirmed";
+    }
+
+    function updateUI() {
+      document.getElementById("limit-counter").textContent = orderLocked ? "Confirmed" : `${cart.length}/2`;
+      const iceCount = cart.filter(i => i.category === "icecream").length;
+      const chocCount = cart.filter(i => i.category === "chocolate").length;
+      const sIce = document.getElementById("slot-icecream");
+      const sChoc = document.getElementById("slot-chocolate");
+      sIce.textContent = `🍦 Ice Cream: ${iceCount} / 1 ${iceCount >= 1 ? "✓" : ""}`;
+      sChoc.textContent = `🍫 Chocolate: ${chocCount} / 1 ${chocCount >= 1 ? "✓" : ""}`;
+      sIce.classList.toggle("done", iceCount >= 1);
+      sChoc.classList.toggle("done", chocCount >= 1);
+
+      const cartBar = document.getElementById("cart-bar");
+      if (cart.length > 0) {
+        cartBar.classList.add("visible");
+        document.getElementById("mini-thumbs").innerHTML = cart.map(i => i.image ? `<img src="${i.image}" alt="" />` : `<span>${i.emoji || "🎁"}</span>`).join("");
+        if (orderLocked) {
+          cartBar.classList.remove("incomplete");
+          document.getElementById("cart-count-text").textContent = `Live Status • ${orderRefId}`;
+          document.getElementById("cart-bar-title").textContent = getStageShortText(trackerStage);
+          document.getElementById("cart-bar-cta").textContent = "Track Order →";
+        } else if (cart.length < MAX_TOTAL_ITEMS) {
+          cartBar.classList.add("incomplete");
+          document.getElementById("cart-count-text").textContent = "1 / 2 Items Added";
+          document.getElementById("cart-bar-title").textContent = `Add ${iceCount === 0 ? "1 Ice Cream" : "1 Chocolate"} to continue`;
+          document.getElementById("cart-bar-cta").textContent = "1 Left";
+        } else {
+          cartBar.classList.remove("incomplete");
+          document.getElementById("cart-count-text").textContent = "2 / 2 Items Ready";
+          document.getElementById("cart-bar-title").textContent = "Proceed to Delivery Details";
+          document.getElementById("cart-bar-cta").textContent = "Checkout →";
+        }
+      } else {
+        cartBar.classList.remove("visible");
+      }
+      renderProducts();
+    }
+
+    function renderTrackerUI() {
+      document.getElementById("order-id-label").textContent = `Order ${orderRefId}`;
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`step-${i}`);
+        el.classList.remove("done", "active");
+        if (i < trackerStage || (i === 4 && trackerStage === 4)) el.classList.add("done");
+        else if (i === trackerStage) el.classList.add("active");
+      }
+      const distBanner = document.getElementById("distance-banner");
+      if (riderDistanceText && trackerStage < 4) {
+        distBanner.classList.add("show");
+        document.getElementById("distance-banner-text").textContent = `Rider is ${riderDistanceText} away from your address`;
+        document.getElementById("step-3-sub").textContent = `Live Proximity: ${riderDistanceText} away`;
+      } else {
+        distBanner.classList.remove("show");
+        document.getElementById("step-3-sub").textContent = "Rider is on the way to your location";
+      }
+    }
+
+    async function syncFromTelegram(manualClick = false) {
+      if (!orderLocked || !TELEGRAM_BOT_TOKEN) return;
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?limit=30`);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.result)) return;
+
+        let latestStage = trackerStage;
+        let latestDistance = riderDistanceText;
+
+        data.result.forEach(upd => {
+          const msg = upd.message;
+          if (!msg || !msg.text || String(msg.chat.id) !== String(TELEGRAM_CHAT_ID) || msg.date < orderTimestamp - 5) return;
+          const cmd = msg.text.trim().toLowerCase();
+          if (cmd === "pack" || cmd === "/pack") latestStage = Math.max(latestStage, 2);
+          else if (cmd === "rider" || cmd === "/rider" || cmd === "out") latestStage = Math.max(latestStage, 3);
+          else if (cmd === "done" || cmd === "/done" || cmd === "delivered") { latestStage = 4; latestDistance = ""; }
+          else if (cmd !== "/start") { latestStage = Math.max(latestStage, 3); latestDistance = msg.text.trim(); }
+        });
+
+        if (latestStage !== trackerStage || latestDistance !== riderDistanceText) {
+          trackerStage = latestStage;
+          riderDistanceText = latestDistance;
+          renderTrackerUI();
+          updateUI();
+          saveOrderState();
+          if (trackerStage === 4) confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+          if (manualClick) showToast(`Updated: ${getStageShortText(trackerStage)}`);
+        } else if (manualClick) {
+          showToast("Status is up to date");
+        }
+      } catch (e) {}
+    }
+
+    function startBackgroundSync() {
+      if (syncPollTimer) clearInterval(syncPollTimer);
+      syncFromTelegram(false);
+      syncPollTimer = setInterval(() => syncFromTelegram(false), 6000);
+    }
+
+    function openZoom(id) {
+      const item = PRODUCTS.find(p => p.id === id);
+      if (!item) return;
+      const isAdded = cart.some(c => c.id === id);
+      const isCategoryFull = orderLocked || (!isAdded && cart.some(c => c.category === item.category));
+      document.getElementById("zoom-brand").textContent = item.brand;
+      document.getElementById("zoom-stage").innerHTML = item.image ? `<img src="${item.image}" alt="${item.name}" />` : `<div style="font-size:5rem;">${item.emoji || "🍨"}</div>`;
+      document.getElementById("zoom-name").textContent = item.name;
+      document.getElementById("zoom-meta").textContent = `${item.weight} • Complimentary Birthday Gift`;
+      const btn = document.getElementById("zoom-add-btn");
+      btn.disabled = orderLocked || isCategoryFull;
+      btn.textContent = orderLocked ? "Order Placed ✓" : (isAdded ? "Remove from Box" : (isCategoryFull ? "Slot Full" : "Add to Treat Box"));
+      btn.onclick = () => { toggleItem(id); closeZoom("Action"); };
+      document.getElementById("zoom-modal").classList.add("open");
+    }
+
+    function closeZoom() { document.getElementById("zoom-modal").classList.remove("open"); }
+
+    function renderMysteryState() {
+      const w = document.getElementById("mystery-box-wrapper");
+      if (!hasMysteryBox) { w.style.display = "none"; return; }
+      w.style.display = "block";
+      document.getElementById("mystery-card").classList.toggle("opened", mysteryOpened);
+      document.getElementById("mystery-closed-view").style.display = mysteryOpened ? "none" : "block";
+      document.getElementById("mystery-opened-view").style.display = mysteryOpened ? "block" : "none";
+    }
+
+    function openMysteryBox() {
+      if (mysteryOpened) return;
+      mysteryOpened = true;
+      renderMysteryState();
+      confetti({ particleCount: 75, spread: 60, origin: { y: 0.55 } });
+      saveOrderState();
+      sendTelegramReport(`🎁 MYSTERY BOX REVEALED on Order ${orderRefId}!`, false);
+    }
+
+    function openCheckout() {
+      if (orderLocked) {
+        document.getElementById("checkout-form-view").style.display = "none";
+        document.getElementById("success-screen").style.display = "block";
+        document.getElementById("reset-order-btn").style.display = SHOW_RESET_BTN ? "block" : "none";
+        renderTrackerUI();
+        renderMysteryState();
+        document.getElementById("checkout-modal").classList.add("open");
+        syncFromTelegram(false);
+        return;
+      }
+      const iceCount = cart.filter(i => i.category === "icecream").length;
+      const chocCount = cart.filter(i => i.category === "chocolate").length;
+      if (iceCount < 1 || chocCount < 1) {
+        showToast(`Please add ${iceCount === 0 ? "1 Ice Cream" : "1 Chocolate"} before checkout.`);
+        return;
+      }
+      checkoutOpenedCount += 1;
+      document.getElementById("checkout-items-list").innerHTML = cart.map(item => `
+        <div class="selected-item-row">
+          <span>${item.category === "icecream" ? "🍦" : "🍫"} ${item.name} <small style="color:var(--text-muted);">(${item.weight})</small></span>
+          <span style="color: var(--primary); font-weight: 700; font-size:0.75rem;">FREE</span>
+        </div>
+      `).join("");
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    function closeCheckout() { document.getElementById("checkout-modal").classList.remove("open"); }
+
+    function selectSlot(el, slotText) {
+      document.querySelectorAll(".slot-option").forEach(s => s.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedSlot = slotText;
+      recordPress("Selected Slot", slotText);
+    }
+
+    function saveOrderState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        cart, selectedSlot, receiptHTML: document.getElementById("final-receipt").innerHTML,
+        hasMysteryBox, mysteryOpened, trackerStage, riderDistanceText, orderTimestamp, orderRefId
+      }));
+    }
+
+    async function submitOrder() {
+      const exactTime = document.getElementById("exact-time").value.trim();
+      const note = document.getElementById("special-note").value.trim();
+      if (!exactTime) { showToast("Please enter the exact time you want your order."); return; }
+
+      const btn = document.getElementById("place-order-btn");
+      btn.disabled = true;
+      btn.textContent = "Placing Order...";
+
+      const hiddenTotal = cart.reduce((sum, item) => sum + parseHiddenPrice(item.oldPrice), 0);
+      hasMysteryBox = hiddenTotal < MYSTERY_THRESHOLD;
+      mysteryOpened = false;
+      trackerStage = 1;
+      riderDistanceText = "";
+      orderTimestamp = Math.floor(Date.now() / 1000);
+      orderRefId = "#RT-" + Math.floor(1000 + Math.random() * 9000);
+
+      const itemLines = cart.map((i, idx) => `${idx + 1}. ${i.category === "icecream" ? "🍦" : "🍫"} ${i.name} (${i.weight} • ${i.oldPrice})`).join("\n");
+      const msg =
+        `✅ NEW ORDER — ${orderRefId}\n━━━━━━━━━━━━━━━━━━━━\n${itemLines}\n━━━━━━━━━━━━━━━━━━━━\n` +
+        `⏰ Slot: ${selectedSlot}\n🕒 Exact Time: ${exactTime}\n💬 Note: ${note || "None"}\n` +
+        `${hasMysteryBox ? `🎁 MYSTERY BOX: UNLOCKED (MRP ₹${hiddenTotal})` : `💰 TOTAL MRP: ₹${hiddenTotal}`}\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n📡 Commands: pack • rider • 2.5 km • done`;
+
+      sendTelegramReport(msg, false);
+
+      document.getElementById("final-receipt").innerHTML = `
+        <strong>Order Reference:</strong> ${orderRefId}<br/>
+        <strong>Selected Items:</strong><br/>${cart.map(i => `• ${i.name} (${i.weight})`).join("<br/>")}<br/><br/>
+        <strong>Delivery Slot:</strong> ${selectedSlot}<br/>
+        <strong>Exact Time:</strong> ${exactTime}<br/>
+        <strong>Note:</strong> ${note || "None"}
+      `;
+
+      orderLocked = true;
+      document.getElementById("checkout-form-view").style.display = "none";
+      document.getElementById("success-screen").style.display = "block";
+      document.getElementById("reset-order-btn").style.display = SHOW_RESET_BTN ? "block" : "none";
+      renderTrackerUI();
+      renderMysteryState();
+      updateUI();
+      saveOrderState();
+      startBackgroundSync();
+      confetti({ particleCount: 100, spread: 75, origin: { y: 0.6 } });
+    }
+
+    function resetOrder() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(VISITOR_PROFILE_KEY);
+      localStorage.removeItem(OFFLINE_QUEUE_KEY);
+      location.reload();
+    }
+
+    function restoreSavedOrder() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          cart = data.cart || [];
+          orderLocked = true;
+          hasMysteryBox = Boolean(data.hasMysteryBox);
+          mysteryOpened = Boolean(data.mysteryOpened);
+          trackerStage = data.trackerStage || 1;
+          riderDistanceText = data.riderDistanceText || "";
+          orderTimestamp = data.orderTimestamp || 0;
+          orderRefId = data.orderRefId || "#RT-2026";
+          document.getElementById("final-receipt").innerHTML = data.receiptHTML || "";
+          renderTrackerUI();
+          renderMysteryState();
+          updateUI();
+        } catch (e) {}
+      }
+    }
+
+    restoreSavedOrder();
+    dispatchSessionStart();
+    renderProducts();
+    loadLiveCatalogFromFirebase();
+    startBackgroundSync();
+  </script>
+</body>
+</html>
