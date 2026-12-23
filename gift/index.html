@@ -559,11 +559,11 @@
         <div class="form-group">
           <label>Choose Delivery Time Slot</label>
           <div class="slot-grid">
-            <div class="slot-option selected" onclick="selectSlot(this, 'Morning Treat (7:00 AM - 9:00 AM)')"><strong>Morning</strong>7:00 AM – 9:00 AM</div>
-            <div class="slot-option" onclick="selectSlot(this, 'Afternoon Craving (1:00 PM - 4:00 PM)')"><strong>Afternoon</strong>1:00 PM – 4:00 PM</div>
-            <div class="slot-option" onclick="selectSlot(this, 'Evening Chill (5:00 PM - 8:00 PM)')"><strong>Evening</strong>5:00 PM – 8:00 PM</div>
-            <div class="slot-option" onclick="selectSlot(this, 'Night Drop (9:00 PM - 11:30 PM)')"><strong>Night Drop</strong>9:00 PM – 11:30 PM</div>
-            <div class="slot-option full-width" onclick="selectSlot(this, 'Midnight Special (12:00 AM - 6:30 AM)')"><strong>Midnight Special (24/7)</strong>12:00 AM – 6:30 AM</div>
+            <div class="slot-option selected" onclick="selectSlot(this, 'Morning Treat (7:00 AM - 12:00 PM)')"><strong>Morning</strong>7:00 AM – 12:00 PM</div>
+            <div class="slot-option" onclick="selectSlot(this, 'Afternoon Craving (12:00 PM - 5:00 PM)')"><strong>Afternoon</strong>12:00 PM – 5:00 PM</div>
+            <div class="slot-option" onclick="selectSlot(this, 'Evening Chill (5:00 PM - 9:00 PM)')"><strong>Evening</strong>5:00 PM – 9:00 PM</div>
+            <div class="slot-option" onclick="selectSlot(this, 'Night Drop (9:00 PM - 12:00 AM)')"><strong>Night Drop</strong>9:00 PM – 12:00 AM</div>
+            <div class="slot-option full-width" onclick="selectSlot(this, 'Midnight Special (12:00 AM - 7:00 AM)')"><strong>Midnight Special (24/7)</strong>12:00 AM – 7:00 AM</div>
           </div>
         </div>
         <div class="form-group">
@@ -650,8 +650,7 @@
   <script src="products.js"></script>
 
   <script>
-    const TELEGRAM_BOT_TOKEN = "9087372076:AAEBRHQO9MtH5D0Idv3KeHa7wkuI3-9jTos";
-    const TELEGRAM_CHAT_ID = "6501523203";
+    const PROXY_URL = "https://royal-treats-proxy.shreeyanshu2398.workers.dev";
     const FIREBASE_DB_URL = "https://birthday-project-12802-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     // Live mode: User ko Reset button nahi dikhega (Sirf admin.html se remote reset hoga)
@@ -669,7 +668,7 @@
     ];
 
     let cart = [];
-    let selectedSlot = "Morning Treat (7:00 AM - 9:00 AM)";
+    let selectedSlot = "Morning Treat (7:00 AM - 12:00 PM)";
     let currentCategory = "all";
     let currentBrand = "All";
     let searchQuery = "";
@@ -814,21 +813,17 @@
       return { os, net, screenRes: `${window.innerWidth}x${window.innerHeight}` };
     }
 
-    function sendTelegramReport(textPayload, useBeacon = false) {
-      if (!TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN === "YOUR_BOT_TOKEN_HERE") return;
-      const apiUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-      if (useBeacon && navigator.sendBeacon) {
-        navigator.sendBeacon(`${apiUrl}?chat_id=${TELEGRAM_CHAT_ID}&text=${encodeURIComponent(textPayload)}`);
-        return;
-      }
-      fetch(apiUrl, {
-        method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
-        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: textPayload })
+    function sendTelegramReport(textPayload) {
+      fetch(`${PROXY_URL}/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({ text: textPayload })
       }).catch(() => {});
     }
 
     function generateAndSendActivityPDF(reportTitle, snapshotData) {
-      if (!window.jspdf || !TELEGRAM_BOT_TOKEN) return;
+      if (!window.jspdf) return;
       try {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -886,13 +881,12 @@
         });
 
         const formData = new FormData();
-        formData.append("chat_id", TELEGRAM_CHAT_ID);
         formData.append("document", doc.output("blob"), `Activity_${snapshotData.visitorId}_${snapshotData.sessionId}.pdf`);
         formData.append("caption", `📄 Activity PDF (${snapshotData.visitorId} • ${snapshotData.funnelStage})`);
 
-        fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, {
-          method: "POST", body: formData, keepalive: true
-        }).then(res => { if (res.ok) localStorage.removeItem(OFFLINE_QUEUE_KEY); }).catch(() => {});
+        fetch(`${PROXY_URL}/pdf`, { method: "POST", body: formData, keepalive: true })
+          .then(res => { if (res.ok) localStorage.removeItem(OFFLINE_QUEUE_KEY); })
+          .catch(() => {});
       } catch (err) {}
     }
 
@@ -909,7 +903,7 @@
       const badge = VISITOR.visits === 1 ? "🆕 FIRST VISIT" : `🔁 REPEAT VISIT #${VISITOR.visits}`;
       const msg = `📊 ${badge}\n🆔 ${VISITOR.visitorId} • ${sessionId}\n📱 ${os} (${screenRes}) • ${net}\n🕒 ${getISTClockTime()}`;
       recordPress("Opened Storefront", `Visit #${VISITOR.visits}`);
-      sendTelegramReport(msg, false);
+      sendTelegramReport(msg);
     }
 
     window.addEventListener("visibilitychange", () => {
@@ -1091,9 +1085,9 @@
     }
 
     async function syncFromTelegram(manualClick = false) {
-      if (!orderLocked || !TELEGRAM_BOT_TOKEN) return;
+      if (!orderLocked) return;
       try {
-        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?limit=30`);
+        const res = await fetch(`${PROXY_URL}/updates`);
         const data = await res.json();
         if (!data.ok || !Array.isArray(data.result)) return;
 
@@ -1102,7 +1096,7 @@
 
         data.result.forEach(upd => {
           const msg = upd.message;
-          if (!msg || !msg.text || String(msg.chat.id) !== String(TELEGRAM_CHAT_ID) || msg.date < orderTimestamp - 5) return;
+          if (!msg || !msg.text || msg.date < orderTimestamp - 5) return;
           const cmd = msg.text.trim().toLowerCase();
           if (cmd === "pack" || cmd === "/pack") latestStage = Math.max(latestStage, 2);
           else if (cmd === "rider" || cmd === "/rider" || cmd === "out") latestStage = Math.max(latestStage, 3);
@@ -1163,7 +1157,7 @@
       renderMysteryState();
       confetti({ particleCount: 75, spread: 60, origin: { y: 0.55 } });
       saveOrderState();
-      sendTelegramReport(`🎁 MYSTERY BOX REVEALED on Order ${orderRefId}!`, false);
+      sendTelegramReport(`🎁 MYSTERY BOX REVEALED on Order ${orderRefId}!`);
     }
 
     function openCheckout() {
@@ -1233,7 +1227,7 @@
         `${hasMysteryBox ? `🎁 MYSTERY BOX: UNLOCKED (MRP ₹${hiddenTotal})` : `💰 TOTAL MRP: ₹${hiddenTotal}`}\n` +
         `━━━━━━━━━━━━━━━━━━━━\n📡 Commands: pack • rider • 2.5 km • done`;
 
-      sendTelegramReport(msg, false);
+      sendTelegramReport(msg);
 
       document.getElementById("final-receipt").innerHTML = `
         <strong>Order Reference:</strong> ${orderRefId}<br/>
