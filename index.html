@@ -690,6 +690,25 @@
   </style>
 </head>
 <body>
+<div id="siteLoader" role="status" style="position:fixed;inset:0;z-index:2147483647;background:#14081f;color:#ffe4f1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:serif;text-align:center;padding:24px">
+  <div style="font-size:42px">&#129419;</div>
+  <div style="font-size:20px">Your little universe is loading&hellip;</div>
+  <div id="slPct" style="font-size:28px;color:#fde68a">0%</div>
+  <button id="slSkip" type="button" hidden style="border:1px solid #fbcfe8;border-radius:999px;padding:8px 22px;background:none;color:inherit">Open now</button>
+</div>
+<script>
+(function () {
+  var imgs = ["https://wsrv.nl/?url=https%3A%2F%2Fwww.dropbox.com%2Fscl%2Ffi%2F1flpzfpwfs19namk9hla1%2FIMG_20261220_184433_349.jpg", "https://www.dropbox.com/scl/fi/1adldzm4ihh4u7kxfz5dl/IMG_20261129_200025_319_6.jpg?rlkey=xm0pw4nh3mtgus78r09i2s1cp&st=vxthj237&raw=1", "https://www.dropbox.com/scl/fi/1flpzfpwfs19namk9hla1/IMG_20261220_184433_349.jpg?rlkey=w01j4v42l17vk2x4ryxpzlaye&st=enyziqoz&raw=1", "https://www.dropbox.com/scl/fi/2iryac42e3ncf0bgocdus/IMG_20261129_200016_638_1.jpg?rlkey=cm4i9fh4353mbwsaqdroo1x22&st=p54273sc&raw=1", "https://www.dropbox.com/scl/fi/7d7dubjrzkvenemskvobs/IMG_20261114_193850_635_2.jpg?rlkey=8thm04ig2f5f3zcwdk2hqv9rq&st=9l0kuyki&raw=1", "https://www.dropbox.com/scl/fi/auugvbk1zzp2ggigpn2ah/IMG_20261129_200016_807_4.jpg?rlkey=wg5u8ltdrn3tf9x4cy6wj3uda&st=32c30cqi&raw=1", "https://www.dropbox.com/scl/fi/bb0lqgkb5aeamiyawsacl/IMG_20261114_193850_924_6.jpg?rlkey=gbnqhw5zjsnef16s0ckfaxy5z&st=t6iy1lqa&raw=1", "https://www.dropbox.com/scl/fi/bj49s6ayq4byibpcetm6a/IMG_20261129_200016_803_3.jpg?rlkey=3v88i3qy1hho946yh0eq094wt&st=x0clkn22&raw=1", "https://www.dropbox.com/scl/fi/dcxk6hn899k723hygauzi/IMG_20261129_200016_638_2.jpg?rlkey=z1ju1at31pgi10lx9f9f1lrj5&st=xnqqp31w&raw=1", "https://www.dropbox.com/scl/fi/euozyrye6xgizzgzwzct3/IMG_20261114_193850_635_1.jpg?rlkey=h7gu7j0i8f9e8jgi9oihqulam&st=ojwz1j3u&raw=1", "https://www.dropbox.com/scl/fi/f7olkkud1xveu88jh8xro/IMG_20261114_193850_635.jpg?rlkey=yd2c2tdqhpkuon6tp7rp11q4h&st=yksnoxbf&raw=1", "https://www.dropbox.com/scl/fi/jwhwyp7tvkxklq6gbpzyw/IMG_20261129_200025_240_4.jpg?rlkey=n3eo7mv3ao8bts35m7ua9xdoc&st=p2bgydew&raw=1", "https://www.dropbox.com/scl/fi/k9ix50ett6li2hohdhs9y/IMG_20261114_193850_806_4.jpg?rlkey=6opr28fwtjrhpqy26owttr2yr&st=6iuab9mj&raw=1", "https://www.dropbox.com/scl/fi/lliv0rvifan95uumt380s/IMG_20261129_200025_147.jpg?rlkey=swt9rggrkg6214mooyg299ngs&st=qxrg2fq8&raw=1", "https://www.dropbox.com/scl/fi/o96vqp58s12xgwcy3toq0/IMG_20261129_200025_147_1.jpg?rlkey=nd1p7jxnamfwooua7odslrkq6&st=9rpr4uxt&raw=1", "https://www.dropbox.com/scl/fi/oa5aidgaxq21msgeue5x3/IMG_20261129_200025_149_2.jpg?rlkey=cjn6qx21fcdiugw31evx3xdlm&st=gqirbcwl&raw=1", "https://www.dropbox.com/scl/fi/s01c2d3o27dfe2fn2uj55/IMG_20261114_193850_797_3.jpg?rlkey=j6c65vczeq1nhhvf32z3k17fy&st=q1svowa7&raw=1", "https://www.dropbox.com/scl/fi/w68s67zqdo54nbr070fba/IMG_20261129_200037_873.jpg?rlkey=67w9w8aci20xiomseq1m47k24&st=8v0bwjym&raw=1", "https://www.dropbox.com/scl/fi/wlqen0hwhtcsvyq6acw82/IMG_20261129_200025_229_3.jpg?rlkey=ac91xkaulcorw4ol4ljjtfxi9&st=rvmiz4t5&raw=1", "https://www.dropbox.com/scl/fi/wzwjikwcszqmv5r2hy2hm/IMG_20261129_200025_265_5.jpg?rlkey=d0tck2lgd2pkomlzmq4kd33uv&st=qwgq6xtm&raw=1"], files = ["assets/music/Gilded_Arrival.mp3", "audio/1248682077164379.mp4", "gift/index.html"], done = 0, total = imgs.length + files.length;
+  var box = document.getElementById('siteLoader'), pct = document.getElementById('slPct'), skip = document.getElementById('slSkip');
+  function open() { box.remove(); }
+  function tick() { done++; pct.textContent = Math.round(done * 100 / total) + '%'; if (done === total) setTimeout(open, 300); }
+  imgs.forEach(function (u) { var i = new Image(); i.onload = i.onerror = tick; i.src = u; });
+  files.forEach(function (u) { fetch(u).then(function (r) { return r.blob(); }).then(tick, tick); });
+  skip.onclick = open;
+  setTimeout(function () { skip.hidden = false; }, 8000);
+  setTimeout(open, 30000);
+})();
+</script>
   <main class="universe-app" aria-label="Her Little Universe — Complete 22-Chapter Birthday Journey">
     <div class="nebula-blob nebula-pink"></div>
     <div class="nebula-blob nebula-lavender"></div>
@@ -746,7 +765,7 @@
           </svg>
           <div class="star-center-name">
             <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-wider drop-shadow-[0_4px_24px_rgba(8,3,20,0.95)]">
-              <span id="p1NameEditable" data-clarity-unmask="True" class="name-gradient editable-name" contenteditable="true" spellcheck="false" title="Click to personalize name">Radhika</span>
+              <span id="p1NameEditable" data-clarity-unmask="True" class="name-gradient">Radhika</span>
             </h1>
           </div>
         </div>
@@ -1712,7 +1731,7 @@
       }
 
       function saveName(name) {
-        activeName = (name && name.trim()) ? name.trim() : 'Radhika';
+        activeName = 'Radhika';
         try {
           localStorage.setItem('herUniverseName', activeName);
           localStorage.setItem('birthday_her_name', activeName);
